@@ -48,9 +48,12 @@ class Encryptor
     /**
      * Excludes the encryption key from var_dump() and print_r() output.
      *
+     * No native return type is declared, so existing subclasses which define
+     * __debugInfo() without one remain compatible.
+     *
      * @return array<string, mixed>
      */
-    public function __debugInfo(): array
+    public function __debugInfo()
     {
         $vars = get_object_vars($this);
         unset($vars['key']);
@@ -213,8 +216,10 @@ class Encryptor
      */
     public function decryptString(string $data): string
     {
+        /** @noinspection PhpUnnecessaryLocalVariableInspection */
+        $decrypted = $this->decrypt($data, false);
         /** @var string $decrypted (decrypt() without unserialization always returns a string) */
-        return $this->decrypt($data, false);
+        return $decrypted;
     }
 
     /**

@@ -8,6 +8,37 @@ use Bayfront\Encryptor\Encryptor;
 use Bayfront\Encryptor\InvalidCipherException;
 use PHPUnit\Framework\TestCase;
 
+/*
+ * Subclasses which existed before Encryptor::__debugInfo() was added must remain compatible.
+ * An incompatible declaration causes a fatal error when this file is loaded.
+ */
+
+class EncryptorTestUntypedDebugInfo extends Encryptor
+{
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function __debugInfo()
+    {
+        return ['untyped' => true];
+    }
+
+}
+
+class EncryptorTestTypedDebugInfo extends Encryptor
+{
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function __debugInfo(): array
+    {
+        return ['typed' => true];
+    }
+
+}
+
 class EncryptorTest extends TestCase
 {
 
@@ -85,6 +116,12 @@ class EncryptorTest extends TestCase
         $output = print_r($this->encryptor, true);
         $this->assertStringNotContainsString(self::KEY, $output);
         $this->assertStringContainsString('AES-256-CBC', $output);
+    }
+
+    public function testSubclassesMayOverrideDebugInfo(): void
+    {
+        $this->assertSame(['untyped' => true], (new EncryptorTestUntypedDebugInfo(self::KEY))->__debugInfo());
+        $this->assertSame(['typed' => true], (new EncryptorTestTypedDebugInfo(self::KEY))->__debugInfo());
     }
 
     /*
