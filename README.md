@@ -6,6 +6,7 @@ A fast, simple two-way encryption library utilizing OpenSSL.
 - [Author](#author)
 - [Requirements](#requirements)
 - [Installation](#installation)
+- [Tests](#tests)
 - [Usage](#usage)
 
 ## License
@@ -21,14 +22,22 @@ This project is open source and available under the [MIT License](LICENSE).
 
 ## Requirements
 
-* PHP `^8.0` (Tested up to `8.4`)
-* OpenSSL PHP extension
-* JSON PHP extension
+- PHP `^8.0` (Tested up to `8.5`)
+- OpenSSL PHP extension
+- JSON PHP extension
 
 ## Installation
 
-```
+```shell
 composer require bayfrontmedia/encryptor
+```
+
+## Tests
+
+```shell
+composer install
+composer test
+composer analyse
 ```
 
 ## Usage
@@ -44,7 +53,15 @@ By default, Encryptor uses `AES-256-CBC`.
 
 If an invalid cipher method is used, a `Bayfront\Encryptor\InvalidCipherException` exception will be thrown.
 
-```
+Cipher methods which do not use an Initialization Vector (such as ECB modes) and authenticated (AEAD) cipher methods
+(such as GCM, CCM and ChaCha20-Poly1305) are not supported, and a `Bayfront\Encryptor\EncryptException` exception
+will be thrown when attempting to encrypt with them.
+
+OpenSSL pads a key shorter than the cipher's key length with null bytes, and ignores any characters beyond it.
+For the best security, use a random key of exactly the cipher's key length (32 bytes for `AES-256-CBC`),
+for example one generated with `random_bytes(32)` and stored securely.
+
+```php
 use Bayfront\Encryptor\Encryptor;
 
 $encryptor = new Encryptor('private_key');
@@ -114,7 +131,7 @@ Encrypts a given value.
 
 **Example:**
 
-```
+```php
 try {
 
     $encrypted = $encryptor->encrypt([
@@ -149,7 +166,7 @@ Encrypts a string without serialization.
 
 **Example:**
 
-```
+```php
 try {
 
     $encrypted_string = $encryptor->encryptString('A string to encrypt');
@@ -182,7 +199,7 @@ Decrypts a given value.
 
 **Example:**
 
-```
+```php
 try {
 
     $decrypted = $encryptor->decrypt($encrypted);
@@ -214,7 +231,7 @@ Decrypts a string without unserialization.
 
 **Example:**
 
-```
+```php
 try {
 
     $decrypted_string = $encryptor->decryptString($encrypted_string);
